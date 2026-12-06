@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finanzen">
+<title>Finanzen</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Übersicht</h1>
+  <div class="month" id="monthNav">
+    <button id="prevMonth" aria-label="Vorheriger Monat">‹</button>
+    <span id="monthLabel"></span>
+    <button id="nextMonth" aria-label="Nächster Monat">›</button>
+  </div>
+</header>
+
+<main>
+  <div id="incoming"></div>
+
+  <section id="view-overview" class="view active">
+    <div class="stats">
+      <div class="stat"><span>Einnahmen</span><b id="sumIn" class="pos"></b></div>
+      <div class="stat"><span>Ausgaben</span><b id="sumOut" class="neg"></b></div>
+      <div class="stat"><span>Saldo</span><b id="sumBal"></b></div>
+    </div>
+    <div id="warnings"></div>
+    <h2>Ausgaben nach Kategorie</h2>
+    <div id="catBars" class="card"></div>
+    <h2>Letzte Buchungen</h2>
+    <div id="recent" class="card list"></div>
+  </section>
+
+  <section id="view-tx" class="view">
+    <input id="search" type="search" placeholder="Suchen (Händler, Kategorie …)">
+    <div id="txList" class="card list"></div>
+  </section>
+
+  <section id="view-budgets" class="view">
+    <p class="hint">Monatsbudget pro Kategorie. Ab 80 % gibt es eine Warnung, ab 100 % eine rote Markierung.</p>
+    <div id="budgetList" class="card"></div>
+  </section>
+
+  <section id="view-goals" class="view">
+    <div class="card" id="cryptoCard">
+      <h3>📈 Krypto-Depot <small class="hint">Kurse von Bitvavo</small></h3>
+      <div id="cryptoList" class="list"></div>
+      <button id="cryptoRefresh" class="ghost">↻ Kurse aktualisieren</button>
+      <form id="cryptoForm" class="form inline">
+        <input name="symbol" placeholder="Coin, z. B. BTC" autocapitalize="characters" required>
+        <input name="amount" inputmode="decimal" placeholder="Menge" required>
+        <input name="cost" inputmode="decimal" placeholder="Eingezahlt € (optional)">
+        <button class="primary">Hinzufügen</button>
+      </form>
+    </div>
+    <h2>Sparziele</h2>
+    <div id="goalList"></div>
+    <form id="goalForm" class="card form">
+      <h3>Neues Sparziel</h3>
+      <input name="name" placeholder="z. B. Urlaub" required>
+      <input name="target" inputmode="decimal" placeholder="Zielbetrag in €" required>
+      <label>Bis (optional) <input name="deadline" type="date"></label>
+      <button class="primary">Ziel anlegen</button>
+    </form>
+  </section>
+
+  <section id="view-more" class="view">
+    <div class="card form">
+      <h3>Apple Pay automatisch erfassen</h3>
+      <ol class="steps">
+        <li>App <b>Kurzbefehle</b> → <b>Automation</b> → <b>+</b> → <b>Transaktion</b>.</li>
+        <li>Deine Karte(n) auswählen, <b>Sofort ausführen</b> aktivieren.</li>
+        <li>Aktion <b>Text</b> hinzufügen und dort die Variable <b>Händler</b> einsetzen, danach Aktion <b>URL codieren</b>.</li>
+        <li>Aktion <b>URL</b> mit diesem Inhalt – die zwei Platzhalter durch die Variablen <b>Betrag</b> und <b>URL-codierter Text</b> ersetzen:</li>
+      </ol>
+      <code id="shortcutUrl" class="url"></code>
+      <button id="copyUrl">Vorlage kopieren</button>
+      <ol class="steps" start="5"><li>Aktion <b>URLs öffnen</b> anhängen. Fertig – nach jeder Zahlung öffnet sich die App kurz und sortiert die Zahlung ein.</li></ol>
+    </div>
+
+    <div class="card form">
+      <h3>Sparkasse-CSV importieren</h3>
+      <p class="hint">Online-Banking → Umsätze → Export <b>CSV-CAMT</b>. Doppelte Buchungen (auch schon per Apple Pay erfasste) werden übersprungen.</p>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+    </div>
+
+    <div class="card form">
+      <h3>Gelernte Zuordnungen</h3>
+      <p class="hint">Wenn du die Kategorie einer Buchung änderst, merkt sich die App das für diesen Händler.</p>
+      <div id="ruleList" class="list"></div>
+    </div>
+
+    <div class="card form">
+      <h3>Daten</h3>
+      <p class="hint">Alle Daten bleiben nur auf diesem Gerät. Mach ab und zu ein Backup.</p>
+      <button id="exportBtn">Backup exportieren</button>
+      <label class="filebtn">Backup importieren <input id="importFile" type="file" accept=".json,application/json"></label>
+      <button id="wipeBtn" class="danger">Alle Daten löschen</button>
+    </div>
+  </section>
+</main>
+
+<button id="addBtn" class="fab" aria-label="Buchung hinzufügen">+</button>
+
+<nav class="tabs">
+  <button data-view="overview" class="active"><span>📊</span>Übersicht</button>
+  <button data-view="tx"><span>📋</span>Buchungen</button>
+  <button data-view="budgets"><span>🎯</span>Budgets</button>
+  <button data-view="goals"><span>🐷</span>Sparen</button>
+  <button data-view="more"><span>⚙️</span>Mehr</button>
+</nav>
+
+<dialog id="txDialog">
+  <form id="txForm" method="dialog" class="form">
+    <h3 id="txDialogTitle">Buchung</h3>
+    <div class="seg">
+      <label><input type="radio" name="kind" value="out" checked> Ausgabe</label>
+      <label><input type="radio" name="kind" value="in"> Einnahme</label>
+    </div>
+    <input name="amount" inputmode="decimal" placeholder="Betrag in €" required>
+    <input name="merchant" placeholder="Händler / Beschreibung" required>
+    <select name="category"></select>
+    <input name="date" type="date" required>
+    <input name="note" placeholder="Notiz (optional)">
+    <div class="row">
+      <button type="button" id="txDelete" class="danger">Löschen</button>
+      <button type="button" id="txCancel">Abbrechen</button>
+      <button type="submit" class="primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
