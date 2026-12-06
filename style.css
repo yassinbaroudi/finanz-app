@@ -64,7 +64,8 @@ h3 { margin: 0 0 8px; font-size: 17px; }
 .form label { display: block; font-size: 14px; color: var(--muted); }
 .form button, .filebtn { display: block; width: 100%; padding: 11px; border: 0; border-radius: 10px; background: var(--bg); margin-top: 6px; cursor: pointer; text-align: center; font-weight: 600; }
 .filebtn input { display: none; }
-button.primary { background: var(--accent); color: #fff; }
+button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 11px; font-weight: 600; cursor: pointer; }
+main { padding-bottom: 72px; }
 button.danger { color: var(--neg); }
 .row { display: flex; gap: 8px; } .row button { flex: 1; }
 .seg { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -83,6 +84,35 @@ button.danger { color: var(--neg); }
 .form.inline input[name=cost] { grid-column: 1 / -1; }
 button.ghost { width: 100%; padding: 8px; border: 0; border-radius: 10px; background: var(--bg); margin-top: 8px; cursor: pointer; }
 .crypto-total { display: flex; justify-content: space-between; font-weight: 700; padding: 8px 0 2px; font-size: 18px; }
+button.wide { width: 100%; }
+#txShare { margin-bottom: 4px; }
+.fam-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.fam-name { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fam-name span { color: var(--muted); font-size: 14px; }
+.fam-nums { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-top: 3px; color: var(--muted); flex-wrap: wrap; }
+.fam-nums b { font-size: 15px; }
+.transfers { padding-top: 10px; }
+.transfers h3 { font-size: 16px; }
+.transfer { display: flex; justify-content: space-between; padding: 8px 12px; background: var(--bg); border-radius: 10px; margin-bottom: 6px; }
+.transfer span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.transfer.big { align-items: center; gap: 8px; padding: 12px; font-size: 16px; flex-wrap: wrap; }
+.transfer.big span:first-child { flex: 1 1 100%; }
+.transfer.big .tv { flex: 1; }
+.form.quick label.full { flex-basis: 100%; }
+body.view-family .fab { display: none; }
+.transfer .tv { font-size: 20px; }
+.transfer .paid { border: 0; border-radius: 8px; background: var(--accent); color: #fff; padding: 7px 12px; font-weight: 600; cursor: pointer; }
+.settled { font-size: 20px; font-weight: 700; padding: 10px 0; }
+.hint.small { font-size: 13px; margin: 6px 0 0; }
+.form.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.form.quick input { margin: 0; flex: 1; min-width: 90px; }
+.form.quick input[name=amount] { flex: 0 0 90px; }
+#famIncome input[name=amount] { flex: 1; }
+.form.quick button { margin: 0; flex-basis: 100%; }
+details.card summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+details.card[open] summary { margin-bottom: 8px; }
+.fam-status { background: color-mix(in srgb, var(--accent) 12%, transparent); cursor: pointer; }
+.linkbtn { background: none; border: 0; color: inherit; text-decoration: underline; font-weight: 600; cursor: pointer; padding: 0; }
 .goal .actions { display: flex; gap: 8px; margin-top: 8px; }
 .goal .actions button { flex: 1; padding: 8px; white-space: nowrap; font-size: 14px; border: 0; border-radius: 8px; background: var(--bg); cursor: pointer; }
 

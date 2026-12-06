@@ -35,13 +35,8 @@
     <div id="warnings"></div>
     <h2>Ausgaben nach Kategorie</h2>
     <div id="catBars" class="card"></div>
-    <h2>Letzte Buchungen</h2>
+    <h2>Buchungen</h2>
     <div id="recent" class="card list"></div>
-  </section>
-
-  <section id="view-tx" class="view">
-    <input id="search" type="search" placeholder="Suchen (Händler, Kategorie …)">
-    <div id="txList" class="card list"></div>
   </section>
 
   <section id="view-budgets" class="view">
@@ -70,6 +65,10 @@
       <label>Bis (optional) <input name="deadline" type="date"></label>
       <button class="primary">Ziel anlegen</button>
     </form>
+  </section>
+
+  <section id="view-family" class="view">
+    <div id="familyBox"></div>
   </section>
 
   <section id="view-more" class="view">
@@ -112,9 +111,9 @@
 
 <nav class="tabs">
   <button data-view="overview" class="active"><span>📊</span>Übersicht</button>
-  <button data-view="tx"><span>📋</span>Buchungen</button>
   <button data-view="budgets"><span>🎯</span>Budgets</button>
   <button data-view="goals"><span>🐷</span>Sparen</button>
+  <button data-view="family"><span>👨‍👩‍👧</span>Familie</button>
   <button data-view="more"><span>⚙️</span>Mehr</button>
 </nav>
 
@@ -130,6 +129,7 @@
     <select name="category"></select>
     <input name="date" type="date" required>
     <input name="note" placeholder="Notiz (optional)">
+    <button type="button" id="txShare" class="wide">👨‍👩‍👧 Mit Familie teilen</button>
     <div class="row">
       <button type="button" id="txDelete" class="danger">Löschen</button>
       <button type="button" id="txCancel">Abbrechen</button>
@@ -139,6 +139,9 @@
 </dialog>
 
 <div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="app.js"></script>
+<script src="family.js"></script>
 </body>
 </html>

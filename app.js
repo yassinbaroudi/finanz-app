@@ -158,12 +158,24 @@ function renderOverview() {
       <div class="bar"><i style="width:${(v / max * 100).toFixed(1)}%;background:${c.color}"></i></div></div>`;
   }).join('') : '<div class="empty">Noch keine Ausgaben in diesem Monat</div>';
 
-  $('#warnings').innerHTML = budgetAlerts(spent).map(a =>
+  $('#warnings').innerHTML = (typeof famOverviewHtml === 'function' ? famOverviewHtml() : '') + budgetAlerts(spent).map(a =>
     `<div class="alert ${a.over ? 'over' : 'warn'}">${a.over ? '⛔' : '⚠️'} ${esc(a.c.name)}: ${fmt(a.spent)} von ${fmt(a.budget)} (${Math.round(a.pct)} %)</div>`).join('')
     + (inv ? `<div class="alert info">📈 ${inv > 0 ? 'Investiert' : 'Aus Investments zurück'}: ${fmt(Math.abs(inv))} (zählt nicht als Ausgabe)</div>` : '');
 
-  const recent = [...txs].sort(byDateDesc).slice(0, 6);
-  $('#recent').innerHTML = recent.length ? recent.map(txItem).join('') : '<div class="empty">Tippe auf +, um eine Buchung anzulegen</div>';
+  $('#recent').innerHTML = txs.length ? groupedTx(txs) : '<div class="empty">Tippe auf +, um eine Buchung anzulegen</div>';
+}
+
+// Buchungen nach Tag gruppiert
+function groupedTx(txs) {
+  let html = '', last = '';
+  for (const t of [...txs].sort(byDateDesc)) {
+    if (t.date !== last) {
+      last = t.date;
+      html += `<div class="day">${new Date(t.date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>`;
+    }
+    html += txItem(t);
+  }
+  return html;
 }
 
 function budgetAlerts(spent) {
@@ -171,23 +183,6 @@ function budgetAlerts(spent) {
     const s = spent[c.id] || 0, b = state.budgets[c.id];
     return { c, spent: s, budget: b, pct: s / b * 100, over: s > b };
   }).filter(a => a.pct >= 80);
-}
-
-function renderTx() {
-  const q = $('#search').value.trim().toLowerCase();
-  let txs = monthTx().sort(byDateDesc);
-  if (q) txs = txs.filter(t => (t.merchant + ' ' + (CAT[t.category]?.name || '') + ' ' + (t.note || '')).toLowerCase().includes(q));
-  if (!txs.length) { $('#txList').innerHTML = '<div class="empty">Keine Buchungen</div>'; return; }
-  let html = '', last = '';
-  for (const t of txs) {
-    if (t.date !== last) {
-      last = t.date;
-      const d = new Date(t.date + 'T12:00');
-      html += `<div class="day">${d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>`;
-    }
-    html += txItem(t);
-  }
-  $('#txList').innerHTML = html;
 }
 
 function renderBudgets() {
@@ -268,13 +263,15 @@ function renderMore() {
     : '<div class="empty">Noch nichts gelernt</div>';
 }
 
-const TITLES = { overview: 'Übersicht', tx: 'Buchungen', budgets: 'Budgets', goals: 'Sparen', more: 'Mehr' };
+const TITLES = { overview: 'Übersicht', budgets: 'Budgets', goals: 'Sparen', family: 'Familie', more: 'Mehr' };
 let view = 'overview';
 function render() {
   $('#monthLabel').textContent = cur.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
   $('#title').textContent = TITLES[view];
-  $('#monthNav').style.visibility = ['overview', 'tx', 'budgets'].includes(view) ? 'visible' : 'hidden';
-  ({ overview: renderOverview, tx: renderTx, budgets: renderBudgets, goals: renderGoals, more: renderMore })[view]();
+  document.body.className = 'view-' + view;
+  $('#monthNav').style.visibility = ['overview', 'budgets'].includes(view) ? 'visible' : 'hidden';
+  ({ overview: renderOverview, budgets: renderBudgets, goals: renderGoals, more: renderMore,
+     family: () => renderFamily() })[view]();
 }
 
 /* ---------- Buchung anlegen / bearbeiten ---------- */
@@ -292,6 +289,9 @@ function openTx(t) {
   form.date.value = t ? t.date : today();
   form.note.value = t ? t.note || '' : '';
   $('#txDelete').style.display = t ? '' : 'none';
+  const fs = typeof famSaved === 'function' && famSaved();
+  $('#txShare').style.display = t && t.amount < 0 && fs ? '' : 'none';
+  if (fs) $('#txShare').textContent = `👨‍👩‍👧 Mit ${fs.name} teilen${t && t.sharedFamily ? ' ✓' : ''}`;
   dlg.showModal();
 }
 form.merchant.addEventListener('input', () => {
@@ -302,6 +302,7 @@ form.addEventListener('change', e => {
   if (e.target.name === 'kind' && !catTouched) form.category.value = categorize(form.merchant.value, form.kind.value === 'in' ? 1 : -1);
 });
 $('#txCancel').onclick = () => dlg.close();
+$('#txShare').onclick = () => { if (editing) { const t = editing; dlg.close(); famShareTx(t).then(render); } };
 $('#txDelete').onclick = () => {
   if (editing && confirm('Buchung löschen?')) {
     state.tx = state.tx.filter(t => t.id !== editing.id); save(); dlg.close(); render(); toast('Gelöscht');
@@ -366,8 +367,13 @@ function handleIncoming() {
   const box = $('#incoming');
   box.innerHTML = `<div class="incoming"><b>✅ ${fmt(-amount)} bei ${esc(merchant)}</b><br>einsortiert in <b>${esc(CAT[t.category].name)}</b>
     <select id="incCat">${CATS.map(c => `<option value="${c.id}" ${c.id === t.category ? 'selected' : ''}>${c.icon} ${c.name}</option>`).join('')}</select>
-    <button id="incOk">OK</button></div>`;
+    <button id="incOk">OK</button> <button id="incShare" hidden>👨‍👩‍👧 Mit Familie teilen</button></div>`;
   $('#incCat').onchange = e => { t.category = e.target.value; learn(t.merchant, t.category); render(); };
+  const fs = localStorage.getItem('finanzapp.family');
+  if (fs) {
+    $('#incShare').hidden = false;
+    $('#incShare').onclick = () => famShareTx(t).then(() => { box.innerHTML = ''; render(); });
+  }
   $('#incOk').onclick = () => { box.innerHTML = ''; };
   checkBudget(t);
 }
@@ -435,7 +441,6 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 $('#prevMonth').onclick = () => { cur.setMonth(cur.getMonth() - 1); render(); };
 $('#nextMonth').onclick = () => { cur.setMonth(cur.getMonth() + 1); render(); };
 $('#addBtn').onclick = () => openTx();
-$('#search').oninput = renderTx;
 document.addEventListener('click', e => {
   const it = e.target.closest('.item[data-id]');
   if (it) { const t = state.tx.find(x => x.id === it.dataset.id); if (t) openTx(t); }
